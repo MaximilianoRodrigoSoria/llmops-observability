@@ -1,3 +1,18 @@
+<p align="center">
+<a href="https://www.linkedin.com/in/soriamaximilianorodrigo/" target="_blank" rel="noopener noreferrer">
+<img width="100%" height="100%" src="docs/img/banner.gif" alt="llmops-observability"></a>
+</p>
+
+<p align="center">
+  <a href="#"><img src="https://img.shields.io/badge/Python-3.11+-3776AB?logo=python&logoColor=white" alt="Python"></a>
+  <a href="#"><img src="https://img.shields.io/badge/Observabilidad-Langfuse-0F6E56" alt="Langfuse"></a>
+  <a href="#"><img src="https://img.shields.io/badge/Docker-compose-2496ED?logo=docker&logoColor=white" alt="Docker"></a>
+  <a href="#"><img src="https://img.shields.io/badge/CI%2FCD-GitHub_Actions-2088FF?logo=githubactions&logoColor=white" alt="CI/CD"></a>
+  <a href="#"><img src="https://img.shields.io/badge/M%C3%A9tricas-Prometheus_%7C_Grafana-E6522C?logo=prometheus&logoColor=white" alt="Métricas"></a>
+</p>
+
+---
+
 # llmops-observability
 
 Capa de **monitoreo y observabilidad para LLMOps** aplicada a uno de los proyectos anteriores (recomendado: `rag-pipeline-eval`): logging de **latencia**, **costo por request** y **tasa de error**, con containerización en **Docker** y un pipeline de **CI/CD en GitHub Actions**.

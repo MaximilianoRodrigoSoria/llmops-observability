@@ -4,11 +4,11 @@
 </p>
 
 <p align="center">
-  <a href="#"><img src="https://img.shields.io/badge/Python-3.11+-3776AB?logo=python&logoColor=white" alt="Python"></a>
-  <a href="#"><img src="https://img.shields.io/badge/Observabilidad-Langfuse-14B8A6" alt="Langfuse"></a>
-  <a href="#"><img src="https://img.shields.io/badge/Docker-compose-2496ED?logo=docker&logoColor=white" alt="Docker"></a>
-  <a href="#"><img src="https://img.shields.io/badge/CI%2FCD-GitHub_Actions-2088FF?logo=githubactions&logoColor=white" alt="CI/CD"></a>
-  <a href="#"><img src="https://img.shields.io/badge/M%C3%A9tricas-Prometheus_%7C_Grafana-22D3EE?logo=prometheus&logoColor=white" alt="Metricas"></a>
+  <a href="#"><img src="https://img.shields.io/badge/Python-3.11+-3776AB?logo=python&logoColor=white&style=flat-square" alt="Python"></a>
+  <a href="#"><img src="https://img.shields.io/badge/Observabilidad-Langfuse-14B8A6?style=flat-square" alt="Langfuse"></a>
+  <a href="#"><img src="https://img.shields.io/badge/Docker-compose-2496ED?logo=docker&logoColor=white&style=flat-square" alt="Docker"></a>
+  <a href="#"><img src="https://img.shields.io/badge/CI%2FCD-GitHub_Actions-2088FF?logo=githubactions&logoColor=white&style=flat-square" alt="CI/CD"></a>
+  <a href="#"><img src="https://img.shields.io/badge/M%C3%A9tricas-Prometheus_%7C_Grafana-22D3EE?logo=prometheus&logoColor=white&style=flat-square" alt="Metricas"></a>
 </p>
 
 <p align="center">

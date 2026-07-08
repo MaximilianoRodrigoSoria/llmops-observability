@@ -91,7 +91,3 @@ llmops-observability/
 | `model` | Modelo usado (para agregar por modelo) |
 | `status` | success / error, con `error_type` (timeout, rate_limit, parse_error) |
 | `request_id` | Correlación entre log, traza y métrica |
-
-## Criterios de "terminado"
-
-Cada request al servicio genera una traza con **latencia, tokens, costo y estado**; los dashboards muestran esas métricas agregadas; el servicio corre en Docker; y un push dispara un pipeline de CI/CD que hace lint, test y build de la imagen automáticamente.

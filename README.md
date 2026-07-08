@@ -5,17 +5,30 @@
 
 <p align="center">
   <a href="#"><img src="https://img.shields.io/badge/Python-3.11+-3776AB?logo=python&logoColor=white" alt="Python"></a>
-  <a href="#"><img src="https://img.shields.io/badge/Observabilidad-Langfuse-0F6E56" alt="Langfuse"></a>
+  <a href="#"><img src="https://img.shields.io/badge/Observabilidad-Langfuse-14B8A6" alt="Langfuse"></a>
   <a href="#"><img src="https://img.shields.io/badge/Docker-compose-2496ED?logo=docker&logoColor=white" alt="Docker"></a>
   <a href="#"><img src="https://img.shields.io/badge/CI%2FCD-GitHub_Actions-2088FF?logo=githubactions&logoColor=white" alt="CI/CD"></a>
-  <a href="#"><img src="https://img.shields.io/badge/M%C3%A9tricas-Prometheus_%7C_Grafana-E6522C?logo=prometheus&logoColor=white" alt="Métricas"></a>
+  <a href="#"><img src="https://img.shields.io/badge/M%C3%A9tricas-Prometheus_%7C_Grafana-22D3EE?logo=prometheus&logoColor=white" alt="Metricas"></a>
 </p>
 
----
+<p align="center">
+  <a href="https://github.com/DietrichGebert/ponytail"><img src="https://img.shields.io/badge/built_with-ponytail-111111?style=flat-square" alt="ponytail"></a>
+  <img src="https://img.shields.io/badge/layout-src%2Fpackage-14B8A6?style=flat-square" alt="src layout">
+  <img src="https://img.shields.io/badge/license-MIT-success?style=flat-square" alt="MIT">
+</p>
 
-# llmops-observability
+<p align="center">
+  <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=600&size=22&pause=1000&color=1DE9B6&center=true&vCenter=true&width=820&lines=Observabilidad+para+LLM%3A+latencia%2C+costo+y+errores;tokens+y+costo+por+request%2C+por+modelo;Docker+%2B+Prometheus+%2B+Langfuse+%2B+CI" alt="typing SVG">
+</p>
 
-Capa de **monitoreo y observabilidad para LLMOps** aplicada a uno de los proyectos anteriores (recomendado: `rag-pipeline-eval`): logging de **latencia**, **costo por request** y **tasa de error**, con containerización en **Docker** y un pipeline de **CI/CD en GitHub Actions**.
+<hr/>
+
+<h1 align="center">llmops-observability</h1>
+
+<p align="center">
+Capa de <b>observabilidad para LLMOps</b>: logging de latencia, costo por request y tasa de error,
+con containerización en Docker y un pipeline de CI/CD en GitHub Actions.
+</p>
 
 ## Objetivo
 
@@ -78,46 +91,6 @@ llmops-observability/
 | `model` | Modelo usado (para agregar por modelo) |
 | `status` | success / error, con `error_type` (timeout, rate_limit, parse_error) |
 | `request_id` | Correlación entre log, traza y métrica |
-
-## Checklist de implementación
-
-### Fase 1 — Setup
-
-- [ ] Elegir el servicio a instrumentar (por defecto `rag-pipeline-eval`).
-- [ ] Configurar `structlog` para logs JSON con `request_id`.
-- [ ] `.env.example` con claves de Langfuse y config de modelos/precios.
-
-### Fase 2 — Instrumentación
-
-- [ ] Middleware que mida latencia total y capture excepciones como errores tipados.
-- [ ] `cost.py`: conteo de tokens y cálculo de costo por modelo (tabla de precios versionada).
-- [ ] Integrar Langfuse/OTel: trazar cada llamada al LLM y al retriever con sus metadatos.
-- [ ] Emitir métricas Prometheus (histograma de latencia, contador de requests/errores, suma de costo).
-
-### Fase 3 — Dashboards
-
-- [ ] Levantar Langfuse en docker-compose y verificar que llegan trazas con costo.
-- [ ] (Opcional) Prometheus + Grafana con un dashboard de latencia (p50/p95/p99) y tasa de error.
-- [ ] Exportar los dashboards a `dashboards/` para que sean reproducibles.
-
-### Fase 4 — Containerización
-
-- [ ] `Dockerfile` multi-stage (imagen final ligera, usuario no-root).
-- [ ] `docker-compose.yml` que levante app + Langfuse (+ Prometheus/Grafana).
-- [ ] Verificar el stack completo localmente con `docker compose up`.
-
-### Fase 5 — CI/CD (GitHub Actions)
-
-- [ ] Workflow con jobs: **lint** (ruff/black), **test** (pytest), **build** de la imagen.
-- [ ] Cache de dependencias para acelerar el pipeline.
-- [ ] Build y push de la imagen a GHCR (GitHub Container Registry) en push a `main`.
-- [ ] (Opcional) Umbrales de calidad: fallar el pipeline si la evaluación del RAG cae por debajo de un mínimo.
-
-### Fase 6 — Documentación
-
-- [ ] README con cómo levantar el stack y capturas de los dashboards.
-- [ ] Explicación del cálculo de costos y de las métricas expuestas.
-- [ ] ADR breve: elección de la herramienta de observabilidad.
 
 ## Criterios de "terminado"
 

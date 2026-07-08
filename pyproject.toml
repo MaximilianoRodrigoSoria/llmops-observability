@@ -1,0 +1,47 @@
+[tool.poetry]
+name = "llmops-observability"
+version = "0.1.0"
+description = "Capa de observabilidad LLM: latencia, costo por request y tasa de error."
+readme = "README.md"
+license = "MIT"
+authors = ["Maximiliano R. Soria"]
+packages = [{ include = "llmops_observability", from = "src" }]
+
+[tool.poetry.dependencies]
+python = "^3.11"
+fastapi = ">=0.111"
+uvicorn = { extras = ["standard"], version = ">=0.30" }
+pydantic-settings = ">=2.3"
+prometheus-client = ">=0.20"
+structlog = ">=24.1"
+tiktoken = ">=0.7"
+
+[tool.poetry.group.trace]
+optional = true
+
+[tool.poetry.group.trace.dependencies]
+langfuse = ">=2.0"
+
+[tool.poetry.group.dev]
+optional = true
+
+[tool.poetry.group.dev.dependencies]
+pytest = ">=8.2"
+httpx = ">=0.27"
+ruff = ">=0.5"
+black = ">=24.4"
+
+[build-system]
+requires = ["poetry-core>=1.9"]
+build-backend = "poetry.core.masonry.api"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src", "."]
+testpaths = ["tests"]

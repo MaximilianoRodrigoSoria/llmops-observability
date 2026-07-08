@@ -1,0 +1,7 @@
+[
+  "tests/test_cost.py::test_cost_conocido",
+  "tests/test_cost.py::test_cost_local_es_cero",
+  "tests/test_cost.py::test_cost_modelo_desconocido_usa_default",
+  "tests/test_cost.py::test_count_tokens_fallback",
+  "tests/test_instrument.py::test_measured_generate_devuelve_metricas"
+]

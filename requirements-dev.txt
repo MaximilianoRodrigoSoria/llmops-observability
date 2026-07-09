@@ -1,0 +1,8 @@
+# Mínimo para correr la app y los tests offline.
+# Instalar:  python -m pip install --user -r requirements-dev.txt
+fastapi>=0.111
+structlog>=24.1
+prometheus-client>=0.20
+pydantic-settings>=2.3
+pytest>=8.2
+httpx>=0.27

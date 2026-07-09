@@ -40,7 +40,7 @@ Demostrar que sé **operar** sistemas LLM, no solo construirlos. Un servicio LLM
 
 Todo esto se empaqueta en Docker y se despliega mediante un pipeline de CI/CD que corre lint, tests y build en cada push.
 
-## Stack tecnológico sugerido
+## Stack tecnológico
 
 - **Lenguaje:** Python 3.11+
 - **Servicio a instrumentar:** el `rag-pipeline-eval` de este portfolio (o el que se prefiera)
@@ -52,33 +52,36 @@ Todo esto se empaqueta en Docker y se despliega mediante un pipeline de CI/CD qu
 - **CI/CD:** GitHub Actions (lint → test → build de imagen → push a GHCR)
 - **Testing / calidad:** pytest, ruff, black
 
-## Estructura de carpetas propuesta
+## Estructura de carpetas
 
 ```
 llmops-observability/
 ├── README.md
+├── AGENTS.md                        # Ruleset ponytail (código mínimo)
 ├── pyproject.toml
 ├── .env.example
 ├── Dockerfile
-├── docker-compose.yml       # app + langfuse + prometheus + grafana
+├── docker-compose.yml               # app + prometheus + grafana (langfuse opcional)
 ├── src/
-│   ├── config.py
-│   ├── observability/
-│   │   ├── tracing.py       # Init de Langfuse/OTel, decoradores de traza
-│   │   ├── cost.py          # Conteo de tokens + cálculo de costo por modelo
-│   │   ├── metrics.py       # Contadores/histogramas Prometheus
-│   │   └── logging.py       # structlog en JSON
-│   ├── middleware.py        # Middleware que mide latencia y captura errores
-│   └── app.py               # Servicio instrumentado (wrappea el RAG)
+│   └── llmops_observability/        # Paquete importable (src layout)
+│       ├── config.py               # Settings (pydantic-settings)
+│       ├── llm.py                  # LLM pluggable (mock determinista por defecto)
+│       ├── middleware.py           # request_id + latencia total + access log
+│       ├── app.py                  # FastAPI: /query /metrics /health (create_app)
+│       └── observability/
+│           ├── cost.py             # Conteo de tokens + costo por modelo
+│           ├── metrics.py          # Contadores/histogramas Prometheus
+│           └── logging.py          # structlog en JSON
 ├── dashboards/
-│   ├── grafana/             # JSON de dashboards (latencia, errores)
-│   └── prometheus.yml       # Config de scrape
+│   ├── grafana/                    # JSON de dashboards (latencia, costo, errores)
+│   └── prometheus.yml              # Config de scrape
 ├── .github/
 │   └── workflows/
-│       └── ci.yml           # Lint + test + build + push de imagen
-└── tests/
+│       └── ci.yml                  # Lint + test + build de imagen
+└── tests/                          # Offline (LLM inyectado, registro aislado)
     ├── test_cost.py
-    └── test_metrics.py
+    ├── test_metrics.py
+    └── test_app.py
 ```
 
 ## Métricas mínimas a capturar por request
@@ -91,3 +94,46 @@ llmops-observability/
 | `model` | Modelo usado (para agregar por modelo) |
 | `status` | success / error, con `error_type` (timeout, rate_limit, parse_error) |
 | `request_id` | Correlación entre log, traza y métrica |
+
+## Puesta en marcha
+
+Stack implementado: **FastAPI** instrumentada + **Prometheus** (`prometheus-client`) + **structlog** (JSON). El servicio instrumenta un LLM **pluggable** (mock determinista por defecto), así corre y se testea sin red. Langfuse queda como integración opcional en el `docker-compose`.
+
+### 1. Instalar y correr la app
+
+```bash
+python -m pip install --user -r requirements-all.txt   # o: poetry install --with dev
+set PYTHONPATH=src
+uvicorn llmops_observability.app:app --reload
+```
+
+```bash
+# Generar un request instrumentado:
+curl -X POST localhost:8000/query -H "Content-Type: application/json" -d "{\"prompt\": \"hola\"}"
+# Ver las métricas en formato Prometheus:
+curl localhost:8000/metrics
+```
+
+Cada `POST /query` registra latencia, tokens, costo (USD por modelo) y estado; los errores se cuentan por `error_type` y devuelven `502`.
+
+### 2. Stack completo con Docker (app + Prometheus + Grafana)
+
+```bash
+docker compose up -d --build
+# app:8000 · Prometheus:9090 · Grafana:3000 (dashboard en dashboards/grafana/)
+```
+
+### 3. Tests (offline, sin red)
+
+```bash
+set PYTHONPATH=src
+python -m pytest -q
+```
+
+Los tests inyectan un LLM falso y un registro de métricas aislado: verifican el cálculo de costo, el incremento de los contadores/histogramas y los endpoints (`/query`, `/metrics`, `/health`), incluida la ruta de error.
+
+### Instrumentar un servicio real
+
+`create_app(llm=...)` acepta cualquier objeto con `.complete(prompt) -> LLMResult`.
+Para medir el `rag-pipeline-eval` de este portfolio, se envuelve su motor en esa
+interfaz y se pasa a `create_app` — el resto (métricas, costo, logs) funciona igual.

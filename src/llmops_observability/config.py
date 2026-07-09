@@ -1,4 +1,4 @@
-"""Configuración: precios por modelo y credenciales opcionales de Langfuse."""
+"""Configuración de la capa de observabilidad (settings desde entorno/.env)."""
 
 from __future__ import annotations
 
@@ -7,23 +7,17 @@ from functools import lru_cache
 from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
-# USD por 1M de tokens (input, output). Ajustar según proveedor/fecha.
-PRICES_PER_MTOK: dict[str, tuple[float, float]] = {
-    "claude-3-5-sonnet-latest": (3.0, 15.0),
-    "claude-3-5-haiku-latest": (0.8, 4.0),
-    "gpt-4o-mini": (0.15, 0.6),
-    "local": (0.0, 0.0),
-}
-DEFAULT_MODEL = "claude-3-5-sonnet-latest"
-
 
 class Settings(BaseSettings):
-    model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+    model_config = SettingsConfigDict(
+        env_file=".env",
+        extra="ignore",
+        populate_by_name=True,
+    )
 
-    default_model: str = Field(default=DEFAULT_MODEL, alias="DEFAULT_MODEL")
-    langfuse_public_key: str = Field(default="", alias="LANGFUSE_PUBLIC_KEY")
-    langfuse_secret_key: str = Field(default="", alias="LANGFUSE_SECRET_KEY")
-    langfuse_host: str = Field(default="http://localhost:3000", alias="LANGFUSE_HOST")
+    app_name: str = Field(default="llmops-observability", alias="APP_NAME")
+    log_level: str = Field(default="INFO", alias="LOG_LEVEL")
+    default_model: str = Field(default="llama3.1:8b", alias="DEFAULT_MODEL")
 
 
 @lru_cache(maxsize=1)

@@ -1,43 +1,49 @@
 services:
+  # Servicio LLM instrumentado (expone /query, /health y /metrics).
   app:
     build: .
+    container_name: llmops-app
     ports:
       - "8000:8000"
-    environment:
-      - LANGFUSE_HOST=http://langfuse:3000
-    depends_on:
-      - prometheus
+    restart: unless-stopped
 
-  # Observabilidad de costos/latencia lista para usar.
-  langfuse:
-    image: langfuse/langfuse:latest
-    ports:
-      - "3000:3000"
-    environment:
-      - DATABASE_URL=postgresql://postgres:postgres@db:5432/postgres
-      - NEXTAUTH_SECRET=change-me
-      - SALT=change-me
-    depends_on:
-      - db
-
-  db:
-    image: postgres:16-alpine
-    environment:
-      - POSTGRES_PASSWORD=postgres
-    volumes:
-      - db_data:/var/lib/postgresql/data
-
+  # Recolecta las métricas de la app.
   prometheus:
     image: prom/prometheus:latest
+    container_name: llmops-prometheus
     ports:
       - "9090:9090"
     volumes:
       - ./dashboards/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    depends_on:
+      - app
+    restart: unless-stopped
 
+  # Dashboards de latencia/costo/errores (fuente: Prometheus).
   grafana:
     image: grafana/grafana:latest
+    container_name: llmops-grafana
     ports:
-      - "3001:3000"
+      - "3000:3000"
+    environment:
+      - GF_AUTH_ANONYMOUS_ENABLED=true
+      - GF_AUTH_ANONYMOUS_ORG_ROLE=Admin
+    volumes:
+      - ./dashboards/grafana:/var/lib/grafana/dashboards:ro
+    depends_on:
+      - prometheus
+    restart: unless-stopped
 
-volumes:
-  db_data:
+  # (Opcional) Langfuse self-host para tracing LLM. Requiere Postgres.
+  # Descomentar para habilitar el tracing con UI de costos/latencia.
+  # langfuse:
+  #   image: langfuse/langfuse:latest
+  #   ports: ["3001:3000"]
+  #   environment:
+  #     - DATABASE_URL=postgresql://postgres:postgres@langfuse-db:5432/postgres
+  #     - NEXTAUTH_SECRET=cambiar
+  #     - SALT=cambiar
+  #   depends_on: [langfuse-db]
+  # langfuse-db:
+  #   image: postgres:16
+  #   environment: [POSTGRES_PASSWORD=postgres]
